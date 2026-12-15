@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StegoShield</title>
+<meta name="description" content="Hide encrypted, signed messages inside ordinary images and verify them with SHA-256, MDC, HMAC, AES-256-GCM and RSA.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF9A5A'/%3E%3Cstop offset='1' stop-color='%23FF4FA3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%2314104A'/%3E%3Cpath d='M16 5 25 8.500v6.500c0 5.200-3.700 8.800-9 11-5.300-2.200-9-5.800-9-11V8.500z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+<script>window.SS_CONFIG = {{ cfg|tojson }};</script>
+</head>
+<body>
+
+<div class="orbs" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i></div>
+
+<div class="shell">
+
+  <!-- ============================ SIDEBAR ============================ -->
+  <aside class="side glass">
+    <a class="brand" href="#hide" data-go="hide">
+      <span class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A5A"/><stop offset="1" stop-color="#FF4FA3"/></linearGradient></defs><path d="M16 3.500 26 7.500v7.300c0 6-4.200 10.200-10 12.700-5.800-2.500-10-6.700-10-12.700V7.500z" fill="url(#lg)"/><g fill="#fff"><rect x="11" y="11" width="3" height="3" opacity=".55"/><rect x="15" y="11" width="3" height="3" opacity=".55"/><rect x="11" y="15" width="3" height="3" opacity=".55"/><rect x="15" y="15" width="3" height="3" opacity=".55"/><rect x="19" y="15" width="3" height="3"/></g></svg>
+      </span>
+      <span class="brand-name">StegoShield</span>
+    </a>
+
+    <div class="profile">
+      <div class="avatar" id="avatar">
+        <canvas id="sideIdenticon" width="132" height="132" hidden></canvas>
+        <svg class="av-ph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <div class="pname" id="keyName">No signing key</div>
+      <div class="pid" id="keyId">Create one in Keys</div>
+    </div>
+
+    <nav id="nav" aria-label="Sections">
+      <button type="button" data-view="hide" class="on"><span class="tile"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Hide</span></button>
+      <button type="button" data-view="reveal"><span class="tile"><svg viewBox="0 0 24 24"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span>Reveal</span></button>
+      <button type="button" data-view="keys"><span class="tile"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"/></svg></span><span>Keys</span></button>
+      <button type="button" data-view="attack"><span class="tile"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Attack lab</span></button>
+      <button type="button" data-view="how"><span class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></svg></span><span>How it works</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="engine"><span class="pulse"></span><div><b>Local engine</b><small>Nothing leaves this computer</small></div></div>
+    </div>
+  </aside>
+
+  <!-- ============================== MAIN ============================== -->
+  <main class="main">
+
+    <!-- ================================ HIDE ================================ -->
+    <section id="view-hide" class="view active">
+
+      <div class="hero glass">
+        <div class="hero-copy">
+          <span class="tag">Cryptographic steganography</span>
+          <h1>Hide a message<br><span class="grad">in plain sight.</span></h1>
+          <p class="lede">StegoShield encrypts your text, signs it, and scatters it across the pixels of an ordinary photo. Nobody can see the picture changed, and nobody can alter the message without being caught.</p>
+          <div class="hero-cta">
+            <button type="button" class="btn primary" data-scroll="workbench"><span class="lbl">Start hiding</span></button>
+            <button type="button" class="btn ghost" data-go="how"><span class="lbl">How it works</span></button>
+          </div>
+          <div class="pills" aria-label="Techniques used"><span>SHA-256</span><span>MDC</span><span>HMAC-SHA256</span><span>AES-256-GCM</span><span>RSA-PSS</span><span>LSB</span></div>
+        </div>
+        <div class="hero-art">
+          <canvas id="pixelField" role="img" aria-label="Grid of pixels where a few light up to show the bits that carry a hidden message"></canvas>
+          <div class="bitrows">
+            <div class="bitrow"><span class="lab">Cover pixel</span><span class="bits">1011010<b>0</b></span><em>180</em></div>
+            <div class="bitrow"><span class="lab">Stego pixel</span><span class="bits">1011010<b class="hot">1</b></span><em>181</em></div>
+          </div>
+          <p class="bitnote">One bit changes, so the colour moves 1 part in 255. Invisible to the eye, readable with the key.</p>
+        </div>
+      </div>
+
+      <div class="workbench" id="workbench">
+        <div class="glass card compose">
+          <h2 class="card-title">Compose</h2>
+          <div class="steps">
+
+            <section class="step">
+              <div class="num">1</div>
+              <div class="body">
+                <h3>Choose a cover image</h3>
+                <label class="drop" id="hideDrop">
+                  <input type="file" accept="image/*" hidden>
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                  <span class="when-none drop-title">Drop an image here, or click to browse</span>
+                  <span class="when-none drop-sub">PNG gives the best result. Any photo works.</span>
+                  <span class="when-has drop-title drop-name"></span>
+                  <span class="when-has drop-sub">Click or drop to replace</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="step">
+              <div class="num">2</div>
+              <div class="body">
+                <h3>Write the secret</h3>
+                <textarea id="msg" rows="5" placeholder="Type the message you want to hide"></textarea>
+                <div class="hint right"><span id="msgCount">0 bytes</span></div>
+              </div>
+            </section>
+
+            <section class="step">
+              <div class="num">3</div>
+              <div class="body">
+                <h3>Protect it</h3>
+                <div class="grid2">
+                  <label class="field"><span class="label">Password</span><input type="password" id="hidePw" autocomplete="new-password" placeholder="At least 8 characters"></label>
+                  <label class="field"><span class="label">Confirm password</span><input type="password" id="hidePw2" autocomplete="new-password" placeholder="Repeat it"></label>
+                </div>
+                <div class="meter" id="pwMeter"><i></i><i></i><i></i><i></i></div>
+                <div class="hint" id="pwHint">Use at least 8 characters. A short sentence works well.</div>
+
+                <label class="switch"><input type="checkbox" id="signToggle" checked><span class="track"></span><span>Sign with my RSA private key</span></label>
+                <div id="signOpts" class="subpanel">
+                  <div class="seg" data-seg="signSrc">
+                    <button type="button" data-v="mine" class="on">My generated key</button>
+                    <button type="button" data-v="file">Upload a .pem</button>
+                  </div>
+                  <input type="file" id="privFile" accept=".pem" hidden>
+                  <input type="password" id="signPass" placeholder="Key passphrase" hidden autocomplete="off">
+                  <p class="hint" id="signHint"></p>
+                </div>
+
+                <div class="field">
+                  <span class="label">Hiding density</span>
+                  <div class="seg" data-seg="bpc">
+                    <button type="button" data-v="1" class="on">1 bit per channel<small>hardest to detect</small></button>
+                    <button type="button" data-v="2">2 bits per channel<small>holds twice as much</small></button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="step">
+              <div class="num">4</div>
+              <div class="body">
+                <h3>Seal it</h3>
+                <button type="button" class="btn primary wide" id="sealBtn"><span class="lbl">Encrypt and hide</span></button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="glass card">
+            <h2 class="card-title">Preview</h2>
+            <div class="preview-frame" id="coverPreview"><p class="empty">Your cover image appears here.</p></div>
+            <div class="meta" id="coverMeta"></div>
+            <div class="cap" id="capBox" hidden>
+              <div id="capRing"></div>
+              <div class="cap-text"><b>Capacity</b><span class="hint" id="capHint"></span></div>
+            </div>
+          </div>
+
+          <div class="glass card">
+            <h2 class="card-title">Protection stack</h2>
+            <ul class="stack-list" id="stackList">
+              <li data-layer="sha"><i class="dot"></i><div><b>SHA-256</b><small>Fingerprints the message</small></div></li>
+              <li data-layer="aes"><i class="dot"></i><div><b>AES-256-GCM</b><small>Encrypts it</small></div></li>
+              <li data-layer="mdc"><i class="dot"></i><div><b>MDC</b><small>Detects any modification</small></div></li>
+              <li data-layer="hmac"><i class="dot"></i><div><b>HMAC-SHA256</b><small>Authenticates with the password</small></div></li>
+              <li data-layer="rsa"><i class="dot"></i><div><b>RSA-PSS signature</b><small>Proves who sent it</small></div></li>
+              <li data-layer="lsb"><i class="dot"></i><div><b>LSB steganography</b><small>Scatters it across the pixels</small></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="hideResult" class="result" hidden></div>
+    </section>
+
+    <!-- =============================== REVEAL =============================== -->
+    <section id="view-reveal" class="view">
+      <div class="page-head">
+        <h1>Reveal <span class="grad">and verify</span></h1>
+        <p>Open an image and enter the password. Every layer of protection is checked before the message is shown.</p>
+      </div>
+      <div class="two">
+        <div class="glass card form">
+          <h2 class="card-title">Open an image</h2>
+          <label class="drop" id="rvDrop">
+            <input type="file" accept="image/*" hidden>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span class="when-none drop-title">Drop the stego image here, or click to browse</span>
+            <span class="when-none drop-sub">Use the PNG exactly as it was saved.</span>
+            <span class="when-has drop-title drop-name"></span>
+            <span class="when-has drop-sub">Click or drop to replace</span>
+          </label>
+          <button type="button" class="chip" id="rvLast" hidden>Use the image I just created</button>
+          <label class="field"><span class="label">Password</span><input type="password" id="rvPw" autocomplete="off" placeholder="The password used when hiding"></label>
+          <div class="field">
+            <span class="label">Verify the sender</span>
+            <div class="seg" data-seg="rvKey">
+              <button type="button" data-v="none" class="on">Skip</button>
+              <button type="button" data-v="mine">My key</button>
+              <button type="button" data-v="file">Upload a .pem</button>
+            </div>
+            <input type="file" id="rvKeyFile" accept=".pem" hidden>
+          </div>
+          <button type="button" class="btn primary wide" id="rvBtn"><span class="lbl">Verify and reveal</span></button>
+        </div>
+        <div class="glass card out" id="rvOut"><p class="empty">The verified message appears here.</p></div>
+      </div>
+    </section>
+
+    <!-- ================================ KEYS ================================ -->
+    <section id="view-keys" class="view">
+      <div class="page-head">
+        <h1>Signing <span class="grad">keys</span></h1>
+        <p>The private key signs your messages and stays with you. The public key lets other people confirm a message really came from you, so share it freely.</p>
+      </div>
+      <div class="two">
+        <div class="glass card form">
+          <h2 class="card-title">Create a key pair</h2>
+          <div class="field">
+            <span class="label">Key size</span>
+            <div class="seg" data-seg="keyBits">
+              <button type="button" data-v="2048">2048</button>
+              <button type="button" data-v="3072" class="on">3072</button>
+              <button type="button" data-v="4096">4096</button>
+            </div>
+          </div>
+          <label class="field"><span class="label">Passphrase to lock the private key (optional)</span><input type="password" id="keyPass" autocomplete="new-password"></label>
+          <button type="button" class="btn primary wide" id="genBtn"><span class="lbl">Generate key pair</span></button>
+          <p class="hint">Keys live in this browser tab only. Download them if you want to use them again.</p>
+        </div>
+        <div class="glass card out" id="keyOut"><p class="empty">No key yet. Generate one to sign messages.</p></div>
+      </div>
+    </section>
+
+    <!-- ============================== ATTACK LAB ============================= -->
+    <section id="view-attack" class="view">
+      <div class="page-head">
+        <h1>Break it <span class="grad">on purpose</span></h1>
+        <p>Each attack is stopped by a different layer. Pick one, launch it, and see which layer raises the alarm.</p>
+      </div>
+      <div class="two">
+        <div class="glass card form">
+          <h2 class="card-title">Choose an attack</h2>
+          <div class="atk-list" id="atkList"></div>
+          <label class="field" id="atkFakeWrap" hidden><span class="label">Forged message</span><input type="text" id="atkFake" value="Cancel everything."></label>
+          <div class="field" id="atkNoiseWrap" hidden>
+            <span class="label">Noise strength: <b id="atkNoiseVal">2%</b> of pixels</span>
+            <input type="range" id="atkNoise" min="0.5" max="10" step="0.5" value="2">
+          </div>
+        </div>
+        <div class="glass card form">
+          <h2 class="card-title">Target</h2>
+          <label class="drop" id="atkDrop">
+            <input type="file" accept="image/*" hidden>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span class="when-none drop-title">Drop a stego image here, or click to browse</span>
+            <span class="when-none drop-sub">The attack runs on a copy. Your file is not changed.</span>
+            <span class="when-has drop-title drop-name"></span>
+            <span class="when-has drop-sub">Click or drop to replace</span>
+          </label>
+          <button type="button" class="chip" id="atkLast" hidden>Use the image I just created</button>
+          <label class="field"><span class="label">Password used when hiding</span><input type="password" id="atkPw" autocomplete="off"></label>
+          <div class="field">
+            <span class="label">Verify the sender</span>
+            <div class="seg" data-seg="atkKey">
+              <button type="button" data-v="none" class="on">Skip</button>
+              <button type="button" data-v="mine">My key</button>
+              <button type="button" data-v="file">Upload a .pem</button>
+            </div>
+            <input type="file" id="atkKeyFile" accept=".pem" hidden>
+          </div>
+          <button type="button" class="btn primary wide" id="atkBtn"><span class="lbl">Launch attack</span></button>
+        </div>
+      </div>
+      <div id="atkOut" class="result" hidden></div>
+    </section>
+
+    <!-- ============================= HOW IT WORKS ============================ -->
+    <section id="view-how" class="view">
+      <div class="page-head">
+        <h1>How it <span class="grad">works</span></h1>
+        <p>Six layers on the way in, the same six checked in reverse on the way out. The first layer that disagrees stops everything.</p>
+      </div>
+      <div class="two">
+        <div class="glass card"><h2 class="card-title">Sending</h2><div id="flowSend"></div></div>
+        <div class="glass card"><h2 class="card-title">Receiving</h2><div id="flowRecv"></div></div>
+      </div>
+
+      <div class="glass card spaced">
+        <h2 class="card-title">What each layer stops</h2>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Threat</th><th>Stopped by</th><th>Why it works</th></tr></thead>
+            <tbody>
+              <tr><td>Someone reads the pixels</td><td>AES-256-GCM and keyed pixel order</td><td>The ciphertext looks random, and without the key nobody knows which pixels to read.</td></tr>
+              <tr><td>Noise or accidental damage</td><td>MDC</td><td>An unkeyed hash of the sealed box changes if a single bit changes.</td></tr>
+              <tr><td>An edit with a repaired MDC</td><td>HMAC-SHA256</td><td>The tag needs the secret key, which the attacker does not have.</td></tr>
+              <tr><td>A leaked password and a forged message</td><td>RSA-PSS signature</td><td>Forging a signature needs the sender's private key.</td></tr>
+              <tr><td>Message swapped after decryption</td><td>SHA-256</td><td>The digest travels inside the encrypted envelope.</td></tr>
+              <tr><td>Password guessing</td><td>PBKDF2, 600,000 rounds</td><td>Every guess costs real computation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two spaced">
+        <div class="glass card">
+          <h2 class="card-title">The hidden stream</h2>
+<pre class="code">STGO | length(4)                        steganography header
+SSHD | ver(1) | salt(16) | nonce(12)     public header, also AES-GCM
+                                         associated data
+ct_len(4) | ciphertext
+   = AES-GCM( SHA-256(msg) + msg )
+MDC(32)  = SHA-256( header + ciphertext )
+HMAC(32) = HMAC-SHA256( mac_key,
+              header + ciphertext + MDC )
+sig_len(2) | RSA-PSS signature over
+              everything above</pre>
+        </div>
+        <div class="glass card">
+          <h2 class="card-title">Limits worth stating</h2>
+          <ul class="plain">
+            <li>LSB data survives only lossless formats. Resizing, filters, or JPEG conversion destroy it, which the Attack lab demonstrates.</li>
+            <li>AES-GCM already authenticates the ciphertext. The HMAC and MDC are deliberate extra layers so each requirement can be shown and tested on its own.</li>
+            <li>Keyed pixel selection hides the payload from casual tools, but heavy embedding can still be flagged by statistical steganalysis. Use 1 bit per channel and a message far smaller than the capacity.</li>
+            <li>This is an educational build and has not had an independent security audit.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">StegoShield &middot; AES-256-GCM, HMAC-SHA256, SHA-256, MDC, RSA-PSS and keyed LSB steganography, built on the Python cryptography library.</footer>
+  </main>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
